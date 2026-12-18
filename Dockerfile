@@ -15,7 +15,8 @@ WORKDIR /srv
 COPY --from=build /srv/ ./
 COPY backend/src backend/src
 COPY scripts/start.js scripts/start.js
-RUN mkdir -p backend/uploads && chown node:node backend/uploads
+RUN chmod -R a+rX backend/prisma backend/src frontend/dist scripts \
+    && mkdir -p backend/uploads && chown node:node backend/uploads
 ENV HOST=0.0.0.0 SERVE_WEB=1
 USER node
 EXPOSE 5173

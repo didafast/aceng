@@ -20,6 +20,8 @@ name="backups/$(date -u +%Y%m%dT%H%M%SZ)-$old.dump"
 dc exec -T db pg_dump -U sttc -d sttc -Fc > "$name"
 dc exec -T db pg_restore -l < "$name" > /dev/null
 echo "Cadangan tersimpan di $name"
+# Berkas hasil checkout disalin sebagai root di image dan dibaca oleh user node.
+umask 022
 git merge --ff-only origin/main
 dc config --quiet
 dc up -d --build --no-deps --wait --wait-timeout 150 web
