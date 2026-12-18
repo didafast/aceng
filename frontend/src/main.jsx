@@ -10,7 +10,17 @@ import {
   useLocation,
 } from 'react-router-dom'
 import { useEffect, useState, useRef, lazy, Suspense } from 'react'
-import { Menu, X, LogIn, UserRound, LogOut, CheckCircle2 } from 'lucide-react'
+import {
+  House,
+  LibraryBig,
+  TicketCheck,
+  BookOpen,
+  LayoutDashboard,
+  LogIn,
+  UserRound,
+  LogOut,
+  CheckCircle2,
+} from 'lucide-react'
 import { api, Session, useSession, useData, clock } from './lib'
 import { Home, Catalog, Detail, Guide } from './pages/Catalog'
 import { Booking, Ticket, Orders } from './pages/Student'
@@ -31,8 +41,7 @@ export function Brand() {
   )
 }
 function Layout() {
-  const { user, logout } = useSession(),
-    [open, set] = useState(false)
+  const { user, logout } = useSession()
   const admin = user?.role === 'admin'
   const { data: rules } = useData('/settings')
   return (
@@ -40,24 +49,36 @@ function Layout() {
       <header>
         <div className="wrap navbar">
           <Brand />
-          <nav className={open ? 'open' : ''} onClick={() => set(false)}>
-            <NavLink to="/">Beranda</NavLink>
-            <NavLink to="/katalog">Katalog Buku</NavLink>
-            <NavLink to={admin ? '/admin' : '/reservasi'}>
-              {admin ? 'Dashboard' : 'Reservasi Saya'}
+          <nav aria-label="Navigasi utama">
+            <NavLink to="/">
+              <House />
+              Beranda
             </NavLink>
-            <NavLink to="/panduan">Panduan</NavLink>
-            {!user && (
-              <NavLink className="mobile" to="/daftar">
-                Daftar
-              </NavLink>
-            )}
-            {user && (
-              <button className="icon mobile" onClick={logout}>
-                <LogOut />
-                Keluar
-              </button>
-            )}
+            <NavLink to="/katalog">
+              <LibraryBig />
+              <span>
+                Katalog<span className="navExtra"> Buku</span>
+              </span>
+            </NavLink>
+            <NavLink to={admin ? '/admin' : '/reservasi'}>
+              {admin ? (
+                <>
+                  <LayoutDashboard />
+                  Dashboard
+                </>
+              ) : (
+                <>
+                  <TicketCheck />
+                  <span>
+                    Reservasi<span className="navExtra"> Saya</span>
+                  </span>
+                </>
+              )}
+            </NavLink>
+            <NavLink to="/panduan">
+              <BookOpen />
+              Panduan
+            </NavLink>
           </nav>
           <div className="flex gap-2 items-center">
             {user ? (
@@ -84,7 +105,7 @@ function Layout() {
               </>
             ) : (
               <>
-                <Link className="outline desktop" to="/daftar">
+                <Link className="outline signupLink" to="/daftar">
                   Daftar
                 </Link>
                 <Link className="btn" to="/masuk">
@@ -93,18 +114,10 @@ function Layout() {
                 </Link>
               </>
             )}
-            <button
-              onClick={() => set(!open)}
-              aria-expanded={open}
-              aria-label="Menu"
-              className="icon mobile"
-            >
-              {open ? <X /> : <Menu />}
-            </button>
           </div>
         </div>
       </header>
-      <main className="wrap" onClick={() => set(false)}>
+      <main className="wrap">
         <Outlet />
       </main>
       <footer>
@@ -138,6 +151,16 @@ function App() {
     [notice, notify] = useState('')
   const timer = useRef(),
     location = useLocation()
+  useEffect(() => {
+    if (!notice) return
+    const dismiss = () => notify('')
+    window.addEventListener('pointerdown', dismiss)
+    window.addEventListener('keydown', dismiss)
+    return () => {
+      window.removeEventListener('pointerdown', dismiss)
+      window.removeEventListener('keydown', dismiss)
+    }
+  }, [notice])
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [location.pathname, location.search])

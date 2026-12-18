@@ -102,6 +102,36 @@ export function Empty({ children }) {
 export function Badge({ status }) {
   return <span className={'badge ' + status}>{labels[status]}</span>
 }
+export function FilterTabs({ label, options, value, onChange }) {
+  return (
+    <>
+      <select
+        className="filterSelect"
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {options.map(([key, text]) => (
+          <option key={key} value={key}>
+            {text}
+          </option>
+        ))}
+      </select>
+      <div className="tabs filterTabs" role="group" aria-label={label}>
+        {options.map(([key, text]) => (
+          <button
+            key={key}
+            aria-pressed={value === key}
+            className={value === key ? 'chosen' : ''}
+            onClick={() => onChange(key)}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}
 export function Pager({ data, onPage }) {
   const pages = Math.ceil(data.total / data.limit)
   if (pages <= 1 && data.page === 1) return null

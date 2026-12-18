@@ -21,6 +21,7 @@ import {
   useData,
   Load,
   Pager,
+  FilterTabs,
   query,
   useSession,
   api,
@@ -218,20 +219,18 @@ export function Catalog() {
           <option value="stock">Stok terbanyak</option>
         </select>
       </div>
-      <div className="tabs">
-        {[
-          { category_id: '', category_name: 'Semua kategori' },
-          ...(cats.data || []),
-        ].map((c) => (
-          <button
-            className={category === String(c.category_id) ? 'chosen' : ''}
-            key={c.category_id}
-            onClick={() => update({ category: c.category_id })}
-          >
-            {c.category_name}
-          </button>
-        ))}
-      </div>
+      <FilterTabs
+        label="Kategori buku"
+        options={[
+          ['', 'Semua kategori'],
+          ...(cats.data || []).map((c) => [
+            String(c.category_id),
+            c.category_name,
+          ]),
+        ]}
+        value={category}
+        onChange={(category) => update({ category })}
+      />
       <Load state={books}>
         {(data) => (
           <>
@@ -353,6 +352,20 @@ export function Detail() {
                     <MapPin size={17} /> Rak {b.shelf_location}
                   </span>
                 </div>
+                {user?.role === 'admin' ? (
+                  <Link className="btn" to="/admin/buku">
+                    Kelola buku
+                  </Link>
+                ) : (
+                  <button
+                    className="btn w-full"
+                    disabled={!b.available_copies}
+                    onClick={() => nav('/pesan/' + id)}
+                  >
+                    <CalendarDays />
+                    {b.available_copies ? 'Reservasi Sekarang' : 'Stok habis'}
+                  </button>
+                )}
                 <dl>
                   {[
                     ['ISBN', b.isbn],
@@ -369,22 +382,6 @@ export function Detail() {
                   <h3>Tentang buku</h3>
                   <p className="mt-2">{b.description}</p>
                 </div>
-                {user?.role === 'admin' ? (
-                  <Link className="btn" to="/admin/buku">
-                    Kelola buku
-                  </Link>
-                ) : (
-                  <div className="stickyAction">
-                    <button
-                      className="btn w-full"
-                      disabled={!b.available_copies}
-                      onClick={() => nav('/pesan/' + id)}
-                    >
-                      <CalendarDays />
-                      {b.available_copies ? 'Reservasi Sekarang' : 'Stok habis'}
-                    </button>
-                  </div>
-                )}
               </div>
             </div>
             <Reviews book={b} reload={book.reload} />

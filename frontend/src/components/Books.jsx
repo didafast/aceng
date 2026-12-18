@@ -178,7 +178,7 @@ export function SearchForm({ value = '', submit }) {
         defaultValue={value}
         maxLength={200}
         aria-label="Cari buku"
-        placeholder="Cari judul, penulis, atau ISBN..."
+        placeholder="Judul, penulis, ISBN"
       />
       <button className="btn">Cari</button>
     </form>

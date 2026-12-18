@@ -83,7 +83,7 @@ function BookingForm({ book, rules }) {
               Sisa kuota {remaining} dari {quota} buku
             </strong>
             <p>
-              Pengambilan setiap hari pukul {clock(open)}–{clock(close)} WIB.
+              Setiap hari, {clock(open)}–{clock(close)} WIB
             </p>
           </div>
           <label>
@@ -197,6 +197,10 @@ export function Ticket() {
               Tunjukkan tiket dan kartu mahasiswa di meja layanan sebelum batas
               pengambilan. Buku baru tercatat dipinjam setelah diserahkan.
             </p>
+          ) : r.status === 'confirmed' ? (
+            <p className="info">
+              Saat mengembalikan buku, tunjukkan kode ini kepada pustakawan.
+            </p>
           ) : (
             <p>Tiket ini tidak berlaku lagi untuk pengambilan.</p>
           )}
@@ -224,12 +228,13 @@ export function Orders() {
   return (
     <>
       <h1>Reservasi Saya</h1>
-      <div className="tabs">
+      <div className="tabs orderTabs">
         {[
           ['active', 'Aktif'],
           ['closed', 'Riwayat'],
         ].map(([key, label]) => (
           <button
+            aria-pressed={tab === key}
             className={tab === key ? 'chosen' : ''}
             key={key}
             onClick={() => {
@@ -253,27 +258,49 @@ export function Orders() {
               </Empty>
             )}
             {data.items.map((r) => (
-              <article
-                key={r.booking_code}
-                className="panel row flex-wrap gap-5"
-              >
+              <article key={r.booking_code} className="panel orderCard">
                 <Link to={'/buku/' + r.book_id}>
                   <Summary book={r.book} />
                 </Link>
-                <div>
-                  <Badge status={r.status} />
-                  <p className="my-2">
-                    {r.booking_code} · {when(r.pickup_at)}
-                  </p>
-                  <p>
-                    {r.status === 'returned'
-                      ? 'Kembali ' + when(r.returned_at)
-                      : r.status === 'confirmed'
-                        ? 'Diambil ' + when(r.confirmed_at)
-                        : 'Batas ambil ' + when(r.pickup_deadline)}
-                  </p>
+                <div className="orderDetails">
+                  <div className="orderStatus">
+                    <Badge status={r.status} />
+                    <span>{r.booking_code}</span>
+                  </div>
+                  <dl>
+                    <div>
+                      <dt>Jadwal</dt>
+                      <dd>{when(r.pickup_at)}</dd>
+                    </div>
+                    {r.confirmed_at && (
+                      <div>
+                        <dt>Diambil</dt>
+                        <dd>{when(r.confirmed_at)}</dd>
+                      </div>
+                    )}
+                    {r.returned_at && (
+                      <div>
+                        <dt>Kembali</dt>
+                        <dd>{when(r.returned_at)}</dd>
+                      </div>
+                    )}
+                    {!r.confirmed_at && r.status !== 'cancelled' && (
+                      <div>
+                        <dt>Batas ambil</dt>
+                        <dd>{when(r.pickup_deadline)}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  {r.status === 'pending' && (
+                    <p>Tunjukkan tiket dan KTM saat ambil buku.</p>
+                  )}
+                  {r.status === 'confirmed' && (
+                    <p>
+                      Serahkan buku ke pustakawan untuk menyelesaikan pinjaman.
+                    </p>
+                  )}
                 </div>
-                <div className="flex flex-wrap gap-3">
+                <div className="orderActions">
                   <Link className="btn" to={'/tiket/' + r.booking_code}>
                     <TicketCheck />
                     Lihat tiket

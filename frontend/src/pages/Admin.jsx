@@ -31,6 +31,7 @@ import {
   Load,
   Empty,
   Pager,
+  FilterTabs,
   useSession,
   Badge,
   labels,
@@ -54,17 +55,41 @@ const menu = [
 export default function Admin() {
   const { user, logout } = useSession(),
     [show, set] = useState(false)
+  useEffect(() => {
+    if (!show) return
+    const desktop = window.matchMedia('(min-width: 941px)')
+    const close = () => set(false)
+    const escape = (event) => {
+      if (event.key === 'Escape') close()
+    }
+    desktop.addEventListener('change', close)
+    window.addEventListener('keydown', escape)
+    return () => {
+      desktop.removeEventListener('change', close)
+      window.removeEventListener('keydown', escape)
+    }
+  }, [show])
   return (
     <div className="admin">
       {show && (
         <button
-          aria-label="Tutup menu"
+          aria-label="Tutup latar menu"
+          tabIndex={-1}
           className="shade"
           onClick={() => set(false)}
         />
       )}
       <aside className={show ? 'visible' : ''}>
-        <Brand />
+        <div className="row">
+          <Brand />
+          <button
+            className="mobile icon"
+            aria-label="Tutup menu"
+            onClick={() => set(false)}
+          >
+            <X />
+          </button>
+        </div>
         <small>PUSTAKAWAN</small>
         {menu.map(([key, label, Icon]) => (
           <NavLink
@@ -86,12 +111,14 @@ export default function Admin() {
         <div className="row adminbar">
           <button
             className="mobile icon"
+            aria-expanded={show}
             aria-label="Menu"
             onClick={() => set(!show)}
           >
             {show ? <X /> : <Menu />}
           </button>
           <Link to="/">Perpustakaan STT Cipasung</Link>
+          <strong className="mobile">Pustakawan</strong>
           <Link to="/profil">{user.full_name}</Link>
         </div>
         <div className="content">
@@ -204,9 +231,7 @@ function Lookup({ submit, value = '', codeOnly = false }) {
           required={codeOnly}
           maxLength={200}
           defaultValue={value}
-          placeholder={
-            codeOnly ? 'Masukkan kode booking' : 'Kode, NIM, nama atau buku'
-          }
+          placeholder={codeOnly ? 'Kode booking' : 'Kode, NIM, nama, buku'}
           aria-label="Cari transaksi"
         />
         <button className="btn">Cari</button>
@@ -326,24 +351,20 @@ function Records({ mode, title }) {
           Cari pinjaman aktif dan buka detail untuk mencatat pengembalian.
         </p>
       ) : (
-        <div className="tabs">
-          {(mode === 'peminjaman'
-            ? [
-                ['active', 'Semua aktif'],
-                ['pending', 'Siap diserahkan'],
-                ['confirmed', 'Sedang dipinjam'],
-              ]
-            : [['', 'Semua'], ...Object.entries(labels)]
-          ).map(([key, t]) => (
-            <button
-              className={status === key ? 'chosen' : ''}
-              key={key}
-              onClick={() => set({ q, status: key })}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
+        <FilterTabs
+          label="Status transaksi"
+          value={status}
+          onChange={(status) => set({ q, status })}
+          options={
+            mode === 'peminjaman'
+              ? [
+                  ['active', 'Semua aktif'],
+                  ['pending', 'Siap diserahkan'],
+                  ['confirmed', 'Sedang dipinjam'],
+                ]
+              : [['', 'Semua'], ...Object.entries(labels)]
+          }
+        />
       )}
       <Load state={entries}>
         {(data) => (

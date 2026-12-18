@@ -10,11 +10,9 @@
   color: #1e293b;
   background: #f8fafc;
 }
-body {
-  min-width: 320px;
-}
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -46,7 +44,15 @@ dt {
 }
 p,
 dd,
+h1,
+h2,
 h3,
+strong,
+.summary b,
+.bookbody span,
+.detail .teal,
+.info span,
+.split b,
 td,
 .cats a {
   overflow-wrap: anywhere;
@@ -101,6 +107,9 @@ button:disabled {
   border: 1px solid var(--line);
   background: white;
   color: var(--navy);
+}
+.outline:not(:focus-visible) {
+  outline: none;
 }
 .icon {
   min-width: 44px;
@@ -199,7 +208,9 @@ nav a.active:after {
   background: #009488;
   border-radius: 5px;
 }
-.mobile {
+.mobile,
+nav svg,
+.filterSelect {
   display: none;
 }
 main.wrap {
@@ -536,6 +547,11 @@ label {
 .tabs button {
   padding-inline: 15px;
 }
+.filterTabs {
+  flex-wrap: wrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .panel {
   padding: clamp(18px, 2.6vw, 32px);
   min-width: 0;
@@ -628,6 +644,41 @@ summary {
 .summary b {
   font-size: 13px;
 }
+.orderCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 1.2fr) auto;
+  align-items: center;
+  gap: clamp(18px, 2vw, 32px);
+}
+.orderDetails {
+  font-size: 14px;
+}
+.orderStatus,
+.orderActions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.orderStatus {
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.orderDetails dl > div {
+  grid-template-columns: 6em 1fr;
+  border: 0;
+  padding: 2px 0;
+}
+.orderDetails p {
+  margin-top: 8px;
+  color: var(--teal);
+  font-size: 13px;
+}
+.orderActions > * {
+  flex: auto;
+}
 .split {
   grid-template-columns: 1.35fr 1fr;
 }
@@ -639,6 +690,10 @@ dialog {
   width: min(560px, 94%);
   max-height: 90dvh;
   color: inherit;
+  overscroll-behavior: contain;
+}
+body:has(dialog[open], aside.visible) {
+  overflow: hidden;
 }
 dialog::backdrop {
   background: #0c1e36a8;
@@ -691,6 +746,9 @@ dialog::backdrop {
   }
 }
 @media (max-width: 1180px) {
+  .orderActions {
+    display: grid;
+  }
   .cats {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -715,26 +773,55 @@ dialog::backdrop {
   .desktop {
     display: none;
   }
-  nav {
-    display: none;
-  }
-  nav.open {
-    display: grid;
-    position: absolute;
-    left: 0;
-    top: 100%;
-    width: 100%;
-    background: white;
+  .navbar {
     height: auto;
-    padding: 10px 5% 20px;
+    flex-wrap: wrap;
+    padding-top: 10px;
+  }
+  nav {
+    order: 1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
     gap: 0;
-    box-shadow: 0 12px 12px #1a365d17;
+    height: auto;
   }
   nav a {
-    min-height: 48px;
+    min-height: 52px;
+    gap: 7px;
+    justify-content: center;
   }
-  nav .icon {
-    justify-content: start;
+  nav svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+  input,
+  select,
+  textarea,
+  .search input {
+    font-size: 16px;
+  }
+  .orderCard {
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 1.1fr);
+  }
+  .orderActions {
+    display: flex;
+    grid-column: 1 / -1;
+  }
+  .filterTabs {
+    display: none;
+  }
+  .filterSelect {
+    display: block;
+    margin-bottom: 16px;
+  }
+  .filters {
+    gap: 10px;
+    margin: 16px 0 10px;
+  }
+  .filters select {
+    flex: 1;
   }
   .hero img {
     width: 48%;
@@ -755,13 +842,78 @@ dialog::backdrop {
   .filters .search {
     flex-basis: 100%;
   }
-  .navbar {
-    height: 70px;
-  }
 }
 @media (max-width: 720px) {
-  .wrap {
-    width: 92%;
+  .navbar {
+    padding-block: 10px;
+  }
+  .navExtra {
+    display: none;
+  }
+  nav {
+    margin-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    background: white;
+  }
+  nav a {
+    gap: 3px;
+    flex-direction: column;
+    min-height: 56px;
+  }
+  nav a.active {
+    font-weight: 700;
+  }
+  nav a.active:after {
+    inset: 0 25% auto;
+  }
+  .signupLink {
+    border: none;
+    color: var(--teal);
+  }
+  .orderTabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-block: 10px;
+  }
+  .orderCard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .orderDetails {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  .orderDetails dl > div {
+    grid-template-columns: minmax(76px, 1fr) auto;
+    gap: 6px;
+  }
+  .orderDetails dd {
+    text-align: right;
+  }
+  .orderStatus {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .orderActions > * {
+    padding-inline: 10px;
+    min-height: 46px;
+  }
+  .panel,
+  dialog {
+    padding: clamp(14px, 4vw, 22px);
+  }
+  dialog > .row {
+    position: sticky;
+    top: calc(-1 * clamp(14px, 4vw, 22px));
+    background: white;
+    z-index: 1;
+    margin-bottom: 12px;
+    padding-block: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  dialog video {
+    max-height: 56dvh;
   }
   main.wrap {
     padding-top: 16px;
@@ -781,7 +933,7 @@ dialog::backdrop {
     padding: 8px 12px;
   }
   .navbar .flex {
-    gap: 0;
+    gap: 5px;
   }
   .hero {
     display: flex;
@@ -803,6 +955,8 @@ dialog::backdrop {
     width: 100%;
     height: auto;
     aspect-ratio: 246 / 138;
+    max-height: 210px;
+    margin-top: 10px;
     mask-image: linear-gradient(to bottom, transparent, #000 17%);
     object-position: center;
   }
@@ -825,9 +979,6 @@ dialog::backdrop {
   .search {
     gap: 5px;
     padding-left: 9px;
-  }
-  .search input {
-    font-size: 13px;
   }
   .search .btn {
     padding-inline: 13px;
@@ -867,7 +1018,7 @@ dialog::backdrop {
     padding: 11px;
   }
   .bookbody h3 {
-    font-size: 14px;
+    font-size: 15px;
   }
   .bookbody .row {
     font-size: 11px;
@@ -875,36 +1026,33 @@ dialog::backdrop {
   .jacket {
     padding: 15px 16%;
   }
+  .book:only-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 34% minmax(0, 1fr);
+  }
+  .book:only-child .jacket {
+    padding: 12%;
+  }
+  .book:only-child .cover {
+    max-width: 110px;
+  }
   .detail,
   .split {
     grid-template-columns: minmax(0, 1fr);
   }
   .detail .cover {
-    width: 150px;
-  }
-  .stickyAction {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    background: white;
-    box-shadow: 0 -4px 18px #142b4c12;
-    width: 100%;
-    padding: 12px 4%;
-    z-index: 4;
-  }
-  .filters {
-    gap: 8px;
+    width: min(138px, 100%);
   }
   .filters select {
-    flex: 1;
-    font-size: 13px;
     padding-inline: 7px;
   }
   .tabs button {
     font-size: 13px;
   }
   footer {
-    padding-bottom: 85px;
+    padding-block: 22px;
+    font-size: 13px;
   }
   .ticket,
   .narrow {
@@ -912,6 +1060,34 @@ dialog::backdrop {
   }
   dl {
     font-size: 14px;
+  }
+}
+@media screen and (max-width: 720px) and (min-height: 500px) {
+  html:has(.navbar) {
+    --bottom-bar: calc(62px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(var(--bottom-bar) + 12px);
+  }
+  #root:has(.navbar) {
+    padding-bottom: var(--bottom-bar);
+  }
+  nav {
+    margin: 0;
+    position: fixed;
+    inset: auto 0 0;
+    height: var(--bottom-bar);
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -4px 15px #1a365d0a;
+  }
+  .toast {
+    top: 8px;
+    bottom: auto;
+    font-size: 13px;
+    padding: 12px;
+  }
+}
+@media (min-width: 560px) and (max-width: 720px) {
+  .books {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 380px) {
@@ -934,8 +1110,36 @@ dialog::backdrop {
   .search > svg {
     display: none;
   }
-  .hero .search input {
-    font-size: 12px;
+  .navbar .btn,
+  .navbar .signupLink {
+    padding-inline: 8px;
+  }
+  .bookbody .badge {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+  .orderDetails dl,
+  .ticket dl {
+    font-size: 13px;
+  }
+  .orderCard {
+    gap: 10px;
+  }
+  .orderCard .cover {
+    width: 56px;
+  }
+  .orderDetails {
+    padding-top: 10px;
+  }
+  .orderStatus {
+    font-size: 11px;
+  }
+  .orderStatus .badge {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  nav {
+    font-size: 11px;
   }
 }
 @media print {

@@ -23,6 +23,8 @@ try {
     const p = await browser.newPage({
       baseURL: origin,
       viewport: { width, height },
+      isMobile: width <= 940,
+      hasTouch: width <= 940,
     })
     p.setDefaultTimeout(6500)
     p.on('pageerror', (e) => {
@@ -39,6 +41,14 @@ try {
       () => document.documentElement.scrollWidth - innerWidth,
     )
     assert.equal(width, 0, name + ' meluber')
+    const overflow = await page
+      .locator('nav, .orderCard, .bookbody, dialog[open], .tabs, .tablebox')
+      .evaluateAll((els) =>
+        els
+          .filter((el) => el.scrollWidth > el.clientWidth + 1)
+          .map((el) => el.className || el.tagName),
+      )
+    assert.deepEqual(overflow, [], name + ' terpotong: ' + overflow.join(', '))
   }
   async function login(nim) {
     await page.goto('/masuk')
@@ -49,7 +59,9 @@ try {
   }
   for (const [w, h] of [
     [1440, 980],
+    [1024, 768],
     [768, 1024],
+    [667, 375],
     [390, 844],
     [320, 700],
   ]) {
@@ -60,6 +72,12 @@ try {
     await page.locator('.hero input').fill('Sistem Basis Data')
     await button('Cari').click()
     await page.locator('.filters').waitFor()
+    if (w <= 940) {
+      await page
+        .getByRole('combobox', { name: 'Kategori buku' })
+        .selectOption({ label: 'Teknik Informatika' })
+      await page.waitForURL(/category=\d+/)
+    }
     await page.locator('.book:only-child').waitFor()
     assert.equal(await page.locator('.book').count(), 1)
     await shot('catalog' + w)
@@ -168,10 +186,48 @@ try {
     code,
   )
   const student = page
+  await student.locator('nav a[href="/reservasi"]').click()
+  await student.locator('.orderCard').filter({ hasText: code }).waitFor()
+  for (const [width, height] of [
+    [320, 568],
+    [360, 800],
+    [390, 844],
+    [430, 932],
+    [768, 1024],
+    [1024, 768],
+    [1440, 900],
+  ]) {
+    await student.setViewportSize({ width, height })
+    await shot('orders' + width)
+    if (width <= 430) {
+      const actions = await student
+        .locator('.orderActions')
+        .first()
+        .boundingBox()
+      const nav = await student.locator('nav').boundingBox()
+      assert.ok(
+        actions.y + actions.height <= nav.y,
+        'Navigasi menutupi tombol tiket ' + width,
+      )
+    }
+  }
+  await student.setViewportSize({ width: 390, height: 844 })
+  await student
+    .locator('.orderCard')
+    .filter({ hasText: code })
+    .getByRole('link', { name: 'Lihat tiket' })
+    .click()
+  await student.locator('.ticket').waitFor()
   page = await open(1366, 900)
   await login('900001')
   await page.locator('.chart').waitFor()
   await shot('admin')
+  await page.setViewportSize({ width: 320, height: 640 })
+  await shot('admin-small')
+  await button('Menu').click()
+  await shot('admin-drawer')
+  await button('Tutup menu').click()
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.evaluate((base64) => {
     navigator.mediaDevices.getUserMedia = async () => {
       const img = new Image()
@@ -192,8 +248,11 @@ try {
   await button('Pindai QR').click()
   await page.waitForURL('**/admin/reservasi?*')
   await page.getByRole('heading', { name: 'Reservasi', exact: true }).waitFor()
+  await page.locator('.circulation').waitFor()
+  await shot('admin-reservasi')
   await page.locator('tr').filter({ hasText: code }).getByRole('button').click()
   await page.locator('dialog input').fill('20260001')
+  await shot('admin-confirm')
   await button('Konfirmasi pengambilan').click()
   await page.locator('dialog').waitFor({ state: 'hidden' })
   await page.goto('/admin/pengembalian')
@@ -210,6 +269,10 @@ try {
   await page.locator('table').waitFor()
   await shot('admin-mobile')
   await button('Tambah Buku').click()
+  await page.setViewportSize({ width: 667, height: 375 })
+  await shot('admin-editor-landscape')
+  await page.setViewportSize({ width: 320, height: 640 })
+  await shot('admin-editor')
   await page.locator('dialog input[name=title]').fill('Uji Browser')
   for (const [k, v] of Object.entries({
     author: 'Alya',

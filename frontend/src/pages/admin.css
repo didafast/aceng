@@ -53,6 +53,18 @@ aside a:not(.active):hover,
   min-height: 72px;
   font-weight: 650;
   color: var(--navy);
+  gap: 10px;
+}
+.adminbar a:last-child {
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 44px;
+}
+.content > .row {
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .content {
   margin: auto;
@@ -199,6 +211,18 @@ td small {
   }
   .adminbar {
     font-size: 13px;
+    min-height: 64px;
+    padding-block: 10px;
+  }
+  .adminbar strong {
+    margin-right: auto;
+  }
+  .adminbar .icon {
+    margin-left: -9px;
+  }
+  aside > a,
+  .sideLogout {
+    flex-shrink: 0;
   }
   .adminbar a:first-of-type {
     display: none;
@@ -214,12 +238,26 @@ td small {
   }
   .metric {
     padding: 12px;
+    font-size: 13px;
   }
   .lookup {
     flex-wrap: wrap;
+    gap: 8px;
   }
-  .lookup form {
+  .lookup form,
+  .lookup .outline {
     flex-basis: 100%;
+  }
+  .content .filters select[aria-label='Kategori'] {
+    flex: 1 0 100%;
+  }
+  .metric h2 {
+    margin-top: 4px;
+  }
+  .legend {
+    font-size: 11px;
+    gap: 8px;
+    margin-block: 12px;
   }
   .chart {
     gap: 1px;
@@ -236,7 +274,7 @@ td small {
     font-size: 22px;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 880px), (min-width: 941px) and (max-width: 1120px) {
   .tablebox {
     border: none;
     background: none;
@@ -246,36 +284,46 @@ td small {
     display: none;
   }
   .tablebox table,
-  .tablebox tbody,
   .tablebox tr,
   .tablebox td {
     display: block;
     width: 100%;
     max-width: none;
   }
+  .tablebox tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr));
+    gap: 14px;
+  }
   .tablebox tr {
+    display: flex;
+    flex-direction: column;
     border: 1px solid var(--line);
     background: white;
     border-radius: 10px;
-    margin-bottom: 14px;
     padding: 10px 15px;
   }
   .tablebox td {
-    padding: 8px 0 8px 32%;
-    position: relative;
+    display: grid;
+    grid-template-columns: 31% minmax(0, 1fr);
+    column-gap: 8px;
+    padding: 8px 0;
     overflow-wrap: anywhere;
   }
-  .tablebox td:before {
+  .tablebox td[data-label]:before {
     content: attr(data-label);
     color: var(--muted);
-    position: absolute;
-    left: 0;
+    font-weight: 400;
+  }
+  .tablebox td small {
+    grid-column: 2;
   }
   .tablebox td:first-child {
     font-weight: 700;
     color: var(--navy);
   }
   .tablebox td:last-child {
+    margin-top: auto;
     padding: 4px 0 0;
     display: flex;
     justify-content: flex-end;
@@ -283,6 +331,11 @@ td small {
   }
   .tablebox .badge {
     white-space: normal;
+    max-width: 100%;
+    font-size: 11px;
+  }
+  .tablebox .badge:before {
+    flex: none;
   }
   .circulation td:last-child button {
     width: 100%;
