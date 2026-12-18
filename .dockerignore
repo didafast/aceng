@@ -2,6 +2,11 @@
 **/dist
 **/.env*
 **/uploads
+**/backups
+**/*.pem
+**/*.key
+**/*.dump
+**/.ssh
 .git
 .local
 docs

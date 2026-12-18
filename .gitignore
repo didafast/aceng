@@ -5,6 +5,11 @@ node_modules/
 !.env.example
 dist/
 uploads/
+backups/
+*.pem
+*.key
+*.dump
+.ssh/
 *.log
 coverage/
 test-results/

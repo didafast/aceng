@@ -3,10 +3,11 @@ WORKDIR /srv
 COPY package*.json ./
 COPY frontend/package.json frontend/
 COPY backend/package.json backend/
+COPY backend/prisma/schema.prisma backend/prisma/schema.prisma
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY backend/prisma backend/prisma
-RUN npm ci
 COPY frontend frontend
-RUN npm run build && npm run generate -w backend && npm prune --omit=dev
+RUN npm run build && npm run generate -w backend && npm prune --omit=dev --no-audit --no-fund
 
 FROM node:24-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*

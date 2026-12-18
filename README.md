@@ -56,6 +56,7 @@ Vite pada localhost:5173 meneruskan /api ke Express pada 127.0.0.1:4000. Untuk t
 |---|---|
 | DATABASE_URL | URL PostgreSQL dengan skema postgresql, pengguna, sandi yang di-encode, host, port dan nama database |
 | WEB_ORIGIN | Origin web tanpa garis miring akhir, misalnya http://localhost:5173 |
+| WEB_PORT | Port host Docker di 127.0.0.1, default 5173. Pilih port kosong sebelum deploy dan samakan dengan upstream Nginx. Port web internal container tetap 5173. |
 | HOST, PORT | Default API 127.0.0.1 dan 4000. Start terpadu memakai 5173 bila PORT tidak ditetapkan oleh shell |
 | NODE_ENV | production mengaktifkan cookie Secure dan menolak seed |
 | TRUST_PROXY | 1 hanya jika ada satu proxy tepercaya yang mengganti header IP klien |

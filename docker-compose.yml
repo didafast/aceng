@@ -26,7 +26,17 @@ services:
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       TRUST_PROXY: ${TRUST_PROXY:-0}
     ports:
-      - "127.0.0.1:5173:5173"
+      - "127.0.0.1:${WEB_PORT:-5173}:5173"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5173/api/health').then(async r => process.exit(r.ok && (await r.json()).ok === true ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 45s
+      retries: 3
     volumes:
       - covers:/srv/backend/uploads
 volumes:

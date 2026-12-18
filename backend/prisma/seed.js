@@ -73,10 +73,12 @@ const rows = [
   [5, 'Metodologi Penelitian', 'Nanda Putri'],
 ]
 const password = process.env.DEMO_PASSWORD
+const catalogOnly = process.argv.includes('--catalog-only')
 check(
-  process.env.NODE_ENV !== 'production' &&
-    password?.length >= 10 &&
-    Buffer.byteLength(password) <= 72,
+  catalogOnly ||
+    (process.env.NODE_ENV !== 'production' &&
+      password?.length >= 10 &&
+      Buffer.byteLength(password) <= 72),
   'Seed khusus demo. Atur DEMO_PASSWORD 10–72 byte.',
 )
 function isbn(i) {
@@ -89,25 +91,27 @@ function isbn(i) {
 }
 async function seed() {
   if (
-    (await db.user.count()) ||
+    (!catalogOnly && (await db.user.count())) ||
     (await db.book.count()) ||
     (await db.category.count())
   ) {
     console.log('Database sudah berisi data. Seed dilewati.')
     return
   }
-  const users = await Promise.all(
-    ['Alya Permata', 'Reno Aditya', 'Nisa Kirana', 'Andi Pustaka'].map(
-      async (full_name, i) => ({
-        full_name,
-        nim_nip: i === 3 ? '900001' : String(20260001 + i),
-        email: 'demo' + i + '@example.test',
-        phone_number: '08000000000' + i,
-        role: i === 3 ? 'admin' : 'mahasiswa',
-        password_hash: await bcrypt.hash(password, 12),
-      }),
-    ),
-  )
+  const users = catalogOnly
+    ? []
+    : await Promise.all(
+        ['Alya Permata', 'Reno Aditya', 'Nisa Kirana', 'Andi Pustaka'].map(
+          async (full_name, i) => ({
+            full_name,
+            nim_nip: i === 3 ? '900001' : String(20260001 + i),
+            email: 'demo' + i + '@example.test',
+            phone_number: '08000000000' + i,
+            role: i === 3 ? 'admin' : 'mahasiswa',
+            password_hash: await bcrypt.hash(password, 12),
+          }),
+        ),
+      )
   await db.$transaction(
     async (tx) => {
       const people = []
@@ -153,6 +157,7 @@ async function seed() {
         })
         books[i] = book.book_id
       }
+      if (catalogOnly) return
       const now = Date.now()
       for (const [idx, student, status, days] of [
         [0, 0, 'returned', 6],
@@ -214,7 +219,11 @@ async function seed() {
     },
     { timeout: 15000 },
   )
-  console.log('30 judul dan 4 akun demo siap.')
+  console.log(
+    catalogOnly
+      ? '30 judul siap tanpa akun dan transaksi demo.'
+      : '30 judul dan 4 akun demo siap.',
+  )
 }
 try {
   await seed()
