@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:18-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sttc
+      POSTGRES_DB: sttc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sttc -d sttc"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      DATABASE_URL: postgresql://sttc:${POSTGRES_PASSWORD}@db:5432/sttc
+      WEB_ORIGIN: ${WEB_ORIGIN:?Isi WEB_ORIGIN}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - covers:/srv/backend/uploads
+volumes:
+  pgdata:
+  covers:

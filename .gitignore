@@ -1,0 +1,12 @@
+node_modules/
+.local/
+.env
+.env.*
+!.env.example
+dist/
+uploads/
+*.log
+coverage/
+test-results/
+perpustakaan-sttc.zip
+docs/availability-*.csv
